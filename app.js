@@ -146,7 +146,10 @@ function handleGesture(g){
     return;
   }
   $('padStatus').dataset.touched='1';
-  if(g.type==='stroke'){
+  if(g.type==='accent'){
+    desk.accent(g.velocity);liveStatus('מכה מודגשת • הטמפו נשמר');
+    if(lesson===1)advance();
+  }else if(g.type==='stroke'){
     desk.stroke(g.velocity);
     liveStatus(desk.dropState==='break'?'הקיק מחכה לפעימה':'פעימה • '+Math.round(desk.speed)+' BPM');
     if(lesson===1&&g.velocity>.65)advance();
