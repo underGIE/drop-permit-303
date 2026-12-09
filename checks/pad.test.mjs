@@ -107,6 +107,25 @@ test('two fingers stay independent through crossing, changed preferences, releas
   assert.equal(p.of('noteOn').at(-1).instrument,'keys');
 });
 
+test('a first sharp pull accents its touch-down without introducing a second beat', () => {
+  const p = trace();
+  for (let beat=0;beat<4;beat++) {
+    const at=beat*500;
+    p.send('pointerdown',1,.23,.18,at);
+    p.send('pointermove',1,.23,.28,at+24);
+    p.send('pointermove',1,.23,.57,at+55);
+    p.send('pointerup',1,.23,.57,at+80);
+  }
+  assert.equal(p.of('accent').length,4);
+  assert(p.of('accent').every(e=>e.velocity>.65 && Math.abs(e.x-.23)<1e-6));
+  assert.equal(p.of('stroke').length,4);
+  assert.deepEqual(p.of('tempo'),[{type:'tempo',bpm:120}]);
+  const slow=trace();
+  slow.send('pointerdown',1,.23,.18,0);
+  slow.send('pointermove',1,.23,.41,205);
+  assert.equal(slow.of('accent').length,0);
+});
+
 test('same melodic path at two speeds produces actual glides vs retriggers; raising a held key changes only tone', () => {
   function sweep(duration) {
     const p=trace();

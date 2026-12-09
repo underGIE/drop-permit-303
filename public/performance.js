@@ -155,6 +155,9 @@ export class PerformanceDesk {
     this.emit({t,kind:'hit',voice:'stamp',vel:clamp(.16+.82*velocity,0,1),dur:.08},{origin:'hand'});
     if(this.dropState==='break') this.pendingReturn=true;
   }
+  accent(velocity){
+    if(this.running)this.emit({t:this.now,kind:'hit',voice:'snare',vel:.30+.40*velocity,tone:.75,dur:.065},{origin:'hand'});
+  }
   note(g) {
     if(!this.running) return;
     const t=this.now, beat=this.beatAt(t);

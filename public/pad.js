@@ -143,8 +143,13 @@ export function mountPad(el, { onGesture, mirrored = () => false, instrument = (
     if (hand.y - hand.upper < downDistance) return;
     hand.lower = hand.y;
     hand.armed = false;
-    // Touch-down already plays the first attack of a quick stroke.
-    if (time - hand.lastStrike >= 220) strike(hand, time);
+    // A fresh touch already counted as a beat. Keep the sharp attack audible
+    // when the player immediately flicks downward, without clocking a second beat.
+    if (time - hand.lastStrike >= 220) {
+      strike(hand, time);
+    } else if (hand.velocity > 0.65) {
+      onGesture({type:'accent',velocity:hand.velocity,x:hand.x,y:hand.y});
+    }
   }
 
   function moveNote(hand, time) {

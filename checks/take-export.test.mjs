@@ -42,8 +42,8 @@ test('SMF1 exports the played tempo changes, notes, drums, independent pitch ben
     {t:1,kind:'hit',voice:'kick',vel:.88},
     {t:1.15,kind:'hit',voice:'printer',vel:.7},
     {t:2,kind:'off',voice:'bass',id:'x'}
-  ],{tempos:[{t:0,bpm:120},{t:1,bpm:100}]}));
-  const tempos=tracks['Test take'].filter(e=>e.type==='meta81');
+  ],{title:'הסט שלי',tempos:[{t:0,bpm:120},{t:1,bpm:100}]}));
+  const tempos=tracks['Drop Permit 303 - Tempo'].filter(e=>e.type==='meta81');
   assert.deepEqual(tempos.map(e=>[e.tick,e.bytes[0]*65536+e.bytes[1]*256+e.bytes[2]]),[[0,500000],[1920,600000]]);
   assert.equal(tracks.Kick.find(e=>e.type===9).ch,9);
   assert.equal(tracks['Dot Matrix'].find(e=>e.type===9).bytes[0],75);

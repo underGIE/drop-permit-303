@@ -90,7 +90,9 @@ export function renderMidi(take) {
     const us=Math.round(60e6/bpm);
     conductor.push({tick:clock.tick(t),order:1,bytes:meta(81,[(us>>16)&255,(us>>8)&255,us&255])});
   }
-  const tracks=[encodeTrack(take.title||'Drop Permit 303',conductor,endTick)];
+  // Live reads SMF text with a legacy character set. The localized performance
+  // title remains in the download filename; the tempo lane has a stable ASCII name.
+  const tracks=[encodeTrack('Drop Permit 303 - Tempo',conductor,endTick)];
   const notes=collectNotes(take);
   for(const [voice,name] of Object.entries(trackNames)) {
     const events=[];
