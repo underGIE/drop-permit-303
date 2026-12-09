@@ -1,5 +1,6 @@
 import { createDeskSynth } from './desk-synth.js';
 export { renderMidi } from './desk-midi.js';
+export { renderMidiZip } from './desk-zip.js';
 
 export class DeskAudio {
   constructor() { this.context=null; this.synth=null; this.origin=0; this.pending=null; }
