@@ -1,0 +1,2 @@
+.lesson-target { outline: 2px solid #f4ff98; outline-offset: 2px; }
+.pad .guide:is([data-form="capture"],[data-form="drop"]) { visibility: hidden; }

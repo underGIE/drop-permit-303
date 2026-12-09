@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101019"><meta name="description" content="הובל את הקצב ביד אחת, נגן בס אסיד בשנייה והקם כפיל הד באולפן הקסמים של המשרד לענייני באס.">
+<title>Drop Permit 303 · רישיון לדרופ</title>
+<link rel="icon" href="./favicon.png" type="image/png"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./lesson.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<header class="mast"><div class="brand"><span class="brand-mark" aria-hidden="true">◈</span><div><b dir="ltr">DROP PERMIT <em>303</em></b><small>המשרד לענייני באס</small></div></div><div class="header-actions"><button type="button" id="libraryBtn">הטייקים שלי</button><button type="button" id="settingsBtn" aria-label="הגדרות נגינה">⚙</button></div></header>
+<main class="desk">
+ <section class="performance" aria-label="במת ההופעה">
+  <div class="stage-frame"><div id="scene" role="img" aria-label="קוסם, מכונת תופים וסינתיסייזרים באולפן הניאון"></div><div class="stage-meta"><span id="air">● הבמה מוכנה</span><span id="setTag">האוס</span></div><div class="stage-foot"><b id="stageTitle">רישיון לדרופ</b><span id="stageSub">המשמרת הראשונה</span></div></div>
+  <div class="transport"><button type="button" id="playBtn" class="primary">▶ הפעלת האולפן</button><button type="button" id="recordBtn" aria-pressed="false">● הקלטה</button><div class="pulse" dir="ltr" aria-label="קצב ההופעה"><b id="bpm">120</b><small>BPM</small><span id="beatLamps" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div></div>
+  <div class="pad-shell"><div class="pad-top"><span>משטח הניצוח</span><b id="padStatus">נגיעה להפעלת האולפן</b></div>
+  <div id="pad" class="pad" dir="ltr" tabindex="0" role="group" aria-label="משטח שתי הידיים, יד קצב ויד מלודיה">
+   <div class="lane rhythm-lane"><strong>פעימה</strong><small>משיכה מטה</small></div><div class="lane melody-lane"><strong>מלודיה</strong><small>החלקה בין תווים</small></div>
+   <div class="guide" id="guide" aria-hidden="true"><i></i></div><i class="contact rhythm-contact" hidden></i><i class="contact melody-contact" hidden></i></div></div>
+  <div class="action-strip"><button id="captureBtn" type="button">◈ בשני עותקים</button><button id="dropBtn" type="button">↓ דרופ</button><button id="answerBtn" type="button" aria-pressed="false">↳ תענה לי</button></div>
+ </section>
+ <aside class="console" aria-label="הדרכה והפקה">
+  <section id="lesson" class="lesson"><div class="lesson-meta"><span id="lessonIndex"></span><button id="skipBtn" type="button">לג׳אם חופשי ←</button></div><h1 id="lessonName">טופס 4/4</h1><p id="lessonText"></p><div class="lesson-controls"><button id="demoBtn" type="button">▷ הדגמה</button><button id="slowBtn" type="button" aria-pressed="false">½ לאט</button><button id="nextBtn" type="button">הבא ←</button></div></section>
+  <section class="rack"><h2>מכונות וסטים</h2><div id="sets" class="segmented" aria-label="בחירת סט"></div><label class="field">משפט פתיחה<select id="variation"></select></label>
+   <div class="segmented" aria-label="כלי ביד המלודיה"><button data-instrument="bass" aria-pressed="true">בס 303</button><button data-instrument="keys" aria-pressed="false">קלידים</button></div>
+  </section>
+  <section class="loop-rack"><div class="loop-head"><h2>כפיל ההד</h2><span id="echoStatus">ממתין למשפט שלך</span></div><div class="loop-controls"><label class="field">אורך<select id="loopBars"><option value="1">תיבה אחת</option><option value="4">ארבע תיבות</option></select></label><button id="undoBtn" type="button" disabled>ביטול שכבה</button><button id="soloBtn" type="button" aria-pressed="false" disabled>רק הכפיל</button></div></section>
+  <details class="accessible"><summary>נגינה ביד אחת ובמקלדת</summary><p>מקישים קצב עם רווח. המקשים A–K מנגנים תווים, והחצים משנים את צבע הצליל. אפשר להשתמש גם בכפתורים.</p><button id="tapBtn" type="button">הקשת פעימה</button><button id="articBtn" type="button" aria-pressed="false">גלישה</button><div id="noteKeys" class="note-keys" dir="ltr"></div></details>
+ </aside>
+</main><div id="notice" role="status" aria-live="polite"></div>
+<dialog id="dialog"><form method="dialog" class="dialog-head"><button aria-label="סגירה">×</button></form><div id="dialogBody"></div></dialog>
+</body></html>
