@@ -34,6 +34,8 @@ test('echo preserves the player’s degree and spacing when changing rooms and r
   const {desk,events,advance}=controlledDesk();
   advance(.2);desk.note({type:'noteOn',id:1,instrument:'bass',degree:1,tone:.8,velocity:.6});
   advance(.16);desk.note({type:'noteOff',id:1,instrument:'bass'});advance(.16);
+  // A first-time player can read the directions for several bars before stamping.
+  advance(5);
   assert(desk.capture(1));
   desk.chooseSet('acid');advance(3);
   assert(events.some(e=>e.kind==='on'&&e.id?.startsWith('double')&&e.midi===degreeMidi('acid',1,'bass')));
