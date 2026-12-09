@@ -24,6 +24,9 @@ export class PerformanceDesk {
     this.next = .065;
     this.ramp = null;
     this.history = [];
+    this.heldNotes = new Set();
+    this.lastRelease = null;
+    this.capturedEvents = 0;
     this.journal = [];
     this.beforeJournal = new Map();
     this.clock = [{t:0,beat:0,bpm:this.speed}];
@@ -159,14 +162,23 @@ export class PerformanceDesk {
     if(!kind) return;
     const event={kind,id:'hand:'+g.id,voice:g.instrument||'bass',t};
     if(kind!=='off') Object.assign(event,{midi:degreeMidi(this.set.id,g.degree,g.instrument),vel:clamp(.3+.68*(g.velocity??.65),.3,1),tone:g.tone??.55,glide:g.glide??0});
+    if(kind==='on') this.heldNotes.add(event.id);
+    if(kind==='off') {
+      this.heldNotes.delete(event.id);
+      if(this.heldNotes.size===0) this.lastRelease=beat;
+    }
     this.emit(event,{origin:'hand'});
     this.history.push({...event,beat,x:g.x,y:g.y,degree:g.degree});
   }
   capture(bars) {
-    if(!this.running) return false;
-    const end=this.beatAt(this.now);
+    if(!this.running || (!this.heldNotes.size && this.capturedEvents===this.history.length)) return false;
+    // Finger-up freezes the gesture. Reading the stamp or using VoiceOver can
+    // take longer than the bar itself; that wait isn't an authored rest.
+    const nowBeat=this.beatAt(this.now);
+    const end=this.heldNotes.size || this.lastRelease===null ? nowBeat : Math.min(nowBeat,this.lastRelease+.125);
     const phrase=capturePhrase(this.history,end,bars);
     if(!phrase) return false;
+    this.capturedEvents=this.history.length;
     const origin=Math.ceil(this.step/4);
     this.layers.push({id:'double'+(++this.serial),origin,phrase});
     this.quietUntil=origin+4;
@@ -174,6 +186,7 @@ export class PerformanceDesk {
   }
   undo() {
     const removed=this.layers.pop();
+    if(removed) this.capturedEvents=0;
     if(removed && this.running) {
       const prefix=removed.id+':';
       const relevant=this.journal.filter(e=>e.id?.startsWith(prefix));
