@@ -47,6 +47,10 @@ async function main(){
       assert((await file.suggestedFilename()).endsWith('.'+ext));
       if(output)await file.saveAs(path.join(output,'live-take.'+ext));
     }
+    await page.locator('#dialog summary').click();
+    const waitParts=page.waitForEvent('download');await page.locator('#partsBtn').click();
+    const parts=await waitParts;assert(parts.suggestedFilename().endsWith('.zip'));
+    if(output)await parts.saveAs(path.join(output,'live-parts.zip'));
     const take=await page.evaluate(async()=>{
       const {readTakes}=await import(new URL('library.js',location.href).href);
       return (await readTakes())[0];

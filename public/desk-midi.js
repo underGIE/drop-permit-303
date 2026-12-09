@@ -81,7 +81,7 @@ function bendData(ch,semitones) {
   const bend=clamp(Math.round(8192+semitones*8192/24),0,16383);
   return [224|ch,bend&127,bend>>7];
 }
-export function renderMidi(take) {
+function arrangeMidi(take) {
   const clock=tempoMap(take.tempos);
   const duration=Math.max(0,take.duration||0),endTick=clock.tick(duration);
   const conductor=[{tick:0,order:0,bytes:meta(88,[4,2,24,8])}];
@@ -90,9 +90,7 @@ export function renderMidi(take) {
     const us=Math.round(60e6/bpm);
     conductor.push({tick:clock.tick(t),order:1,bytes:meta(81,[(us>>16)&255,(us>>8)&255,us&255])});
   }
-  // Live reads SMF text with a legacy character set. The localized performance
-  // title remains in the download filename; the tempo lane has a stable ASCII name.
-  const tracks=[encodeTrack('Drop Permit 303 - Tempo',conductor,endTick)];
+  const parts=[];
   const notes=collectNotes(take);
   for(const [voice,name] of Object.entries(trackNames)) {
     const events=[];
@@ -145,8 +143,27 @@ export function renderMidi(take) {
         add(off,2,128|ch,p.pitch,0);
       }
     }
-    if(events.length)tracks.push(encodeTrack(name,events,endTick));
+    if(events.some(e=>(e.bytes[0]>>4)===9))parts.push({name,events});
   }
-  const header=new Uint8Array([...ascii('MThd'),0,0,0,6,0,1,0,tracks.length,PPQ>>8,PPQ&255]);
+  return {conductor,parts,endTick};
+}
+function midiFile(format,tracks) {
+  const header=new Uint8Array([...ascii('MThd'),0,0,0,6,0,format,0,tracks.length,PPQ>>8,PPQ&255]);
   return new Blob([header,...tracks],{type:'audio/midi'});
+}
+export function renderMidi(take) {
+  const {conductor,parts,endTick}=arrangeMidi(take);
+  // Live reads SMF text with a legacy character set. The localized performance
+  // title remains in the download filename; the tempo lane has a stable ASCII name.
+  const tracks=[encodeTrack('Drop Permit 303 - Tempo',conductor,endTick)];
+  for(const part of parts) tracks.push(encodeTrack(part.name,part.events,endTick));
+  return midiFile(1,tracks);
+}
+export function renderMidiParts(take) {
+  const {conductor,parts,endTick}=arrangeMidi(take);
+  // Each file contains its tempo map and the original leading rests in one track.
+  return parts.map(part=>({
+    name:part.name+'.mid',
+    blob:midiFile(0,[encodeTrack(part.name,[...conductor,...part.events],endTick)])
+  }));
 }

@@ -1,7 +1,7 @@
 import {PerformanceDesk} from './performance.js';
 import {sets,degreeMidi} from './score.js';
 import {mountPad,TempoTracker} from './pad.js';
-import {renderWav,renderMidi} from './audio.js';
+import {renderWav,renderMidi,renderMidiZip} from './audio.js';
 import {mountScene} from './scene.js';
 import {lessons} from './lesson.js';
 import {pref,setPref,readTakes,saveTake} from './library.js';
@@ -309,7 +309,7 @@ function download(blob,name){
 }
 function detail(take){
   const meta=sets.find(s=>s.id===take.setId)?.title||'';
-  openDialog('take','<h2>הטייק שלך</h2><p>'+escapeText(meta)+' · '+mins(take.duration)+' · '+Math.round(take.tempos[0].bpm)+' BPM</p><form id="nameForm"><label>שם ההופעה<input id="takeName" maxlength="80" value="'+escapeText(take.title)+'" required></label><button>שמירה בשם</button></form><div class="take-actions"><button id="listenTake">▶ האזנה לטייק</button><button id="wavBtn">הורדת WAV</button><button id="midiBtn">MIDI ל־Ableton</button></div><div id="previewHost"></div><p id="takeInfo" role="status"></p><button id="jamAgain">חזרה לג׳אם עם הכפילים</button>');
+  openDialog('take','<h2>הטייק שלך</h2><p>'+escapeText(meta)+' · '+mins(take.duration)+' · '+Math.round(take.tempos[0].bpm)+' BPM</p><form id="nameForm"><label>שם ההופעה<input id="takeName" maxlength="80" value="'+escapeText(take.title)+'" required></label><button>שמירה בשם</button></form><div class="take-actions"><button id="listenTake">▶ האזנה לטייק</button><button id="wavBtn">הורדת WAV</button><button id="midiBtn">MIDI ל־Ableton</button></div><details><summary>ייבוא לערוצים נפרדים ב־Ableton</summary><p>חלצו את הקבצים וגררו כל כלי לתחילת ערוץ MIDI משלו ב־Arrangement. כל קובץ כולל את מפת הטמפו של ההופעה.</p><button id="partsBtn">הורדת ערוצי MIDI ב־ZIP</button></details><div id="previewHost"></div><p id="takeInfo" role="status"></p><button id="jamAgain">חזרה לג׳אם עם הכפילים</button>');
   const info=$('takeInfo');
   $('nameForm').onsubmit=async e=>{
     e.preventDefault();const title=$('takeName').value.trim();if(!title)return;
@@ -317,6 +317,12 @@ function detail(take){
   };
   const filename=()=>take.title.replace(/[/\\:*?"<>|]/g,' ').trim()||'Drop Permit 303';
   $('midiBtn').onclick=()=>{try{download(renderMidi(take),filename()+'.mid');info.textContent='MIDI רב־ערוצי עם מפת טמפו מוכן.';}catch{info.textContent='יצוא MIDI נכשל. הטייק נשמר לניסיון נוסף.';}};
+  $('partsBtn').onclick=async e=>{
+    const button=e.currentTarget;button.disabled=true;
+    try{download(await renderMidiZip(take),filename()+' - MIDI.zip');info.textContent='ערוצי MIDI נפרדים מוכנים לחילוץ.';}
+    catch{info.textContent='יצוא הערוצים לא הושלם. אפשר לנסות שוב.';}
+    finally{button.disabled=false;}
+  };
   let wave;
   async function bounce(button,listen){
     if(busyExport)return;busyExport=true;button.disabled=true;info.textContent='מכינים את השמע…';

@@ -9,7 +9,7 @@ const assets=path.join(__dirname,'..','public');
 async function run() {
   const server=createServer(async(req,res)=>{
     if(req.url==='/') {res.setHeader('Content-Type','text/html');res.end('<button>Start the desk</button>');return;}
-    if(!/^\/(audio|desk-synth|desk-midi|score)\.js$/.test(req.url)){res.writeHead(404);res.end();return;}
+    if(!/^\/(audio|desk-synth|desk-midi|desk-zip|score)\.js$/.test(req.url)){res.writeHead(404);res.end();return;}
     try{res.setHeader('Content-Type','text/javascript');res.end(await readFile(path.join(assets,req.url.slice(1))));}
     catch{res.writeHead(404);res.end();}
   });

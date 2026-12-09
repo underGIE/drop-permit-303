@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DeskAudio,renderMidi} from '../public/audio.js';
+import {DeskAudio,renderMidi,renderMidiZip} from '../public/audio.js';
+import {renderMidiParts} from '../public/desk-midi.js';
 
-async function inspect(take) {
-  const data=new Uint8Array(await renderMidi(take).arrayBuffer());
+async function inspect(take, blob=renderMidi(take), format=1) {
+  const data=new Uint8Array(await blob.arrayBuffer());
   const view=new DataView(data.buffer),text=new TextDecoder();
   assert.equal(text.decode(data.slice(0,4)),'MThd');
-  assert.equal(view.getUint16(8),1);
+  assert.equal(view.getUint16(8),format);
   assert.equal(view.getUint16(12),960);
   const tracks={};
   let pos=14;
@@ -84,4 +85,53 @@ test('pending Safari unlock reuses its context, stopping it cannot revive dispos
   const pending=desk.start();desk.unlock();assert.equal(contexts.length,1);assert.equal(contexts[0].waiters.length,2);
   desk.stop();await pending;assert.equal(desk.now(),0);
   assert(!desk.synth);assert.equal(contexts[0].state,'closed');
+});
+
+test('individual SMF0s preserve every SMF1 note, controller, original offset, tempo and ending',async()=>{
+  const fixture=take([
+    {t:.3,kind:'hit',voice:'kick',vel:.8},
+    {t:.5,kind:'on',voice:'bass',id:'hand',midi:40,tone:.19},
+    {t:1.3,kind:'move',voice:'bass',id:'hand',midi:47,glide:.2,tone:.82},
+    {t:1.55,kind:'hit',voice:'keys',midi:64,dur:.4,vel:.74},
+    {t:2.1,kind:'off',voice:'bass',id:'hand'}
+  ],{tempos:[{t:0,bpm:116},{t:1,bpm:139}]});
+  const tracks=await inspect(fixture);
+  const parts=renderMidiParts(fixture);
+  assert.deepEqual(parts.map(p=>p.name),['Kick.mid','Acid Bass.mid','Neon Keys.mid']);
+  const tempoTrack=tracks['Drop Permit 303 - Tempo'];
+  for(const part of parts){
+    const name=part.name.slice(0,-4);
+    const single=await inspect(fixture,part.blob,0);
+    assert.deepEqual(Object.keys(single),[name]);
+    const expected=tracks[name],actual=single[name];
+    assert.deepEqual(actual.filter(e=>typeof e.type==='number'),expected.filter(e=>typeof e.type==='number'));
+    assert.deepEqual(actual.filter(e=>e.type==='meta81'),tempoTrack.filter(e=>e.type==='meta81'));
+    assert.deepEqual(actual.at(-1),tempoTrack.at(-1));
+    assert(actual.find(e=>e.type===9).tick>0);
+  }
+  const payload=new Uint8Array(await (await renderMidiZip(fixture)).arrayBuffer());
+  const view=new DataView(payload.buffer);
+  const end=payload.length-22;
+  assert.equal(view.getUint32(end,true),0x06054b50);
+  assert.equal(view.getUint16(end+10,true),parts.length);
+  let central=view.getUint32(end+16,true);
+  for(const part of parts){
+    assert.equal(view.getUint32(central,true),0x02014b50);
+    const nameLength=view.getUint16(central+28,true),start=view.getUint32(central+42,true);
+    const bytes=view.getUint32(central+24,true),crc=view.getUint32(central+16,true);
+    const name=new TextDecoder().decode(payload.subarray(central+46,central+46+nameLength));
+    assert.equal(name,part.name);assert.equal(bytes,part.blob.size);
+    assert.equal(view.getUint32(start,true),0x04034b50);
+    assert.equal(view.getUint32(start+14,true),crc);
+    const item=payload.subarray(start+30+nameLength,start+30+nameLength+bytes);
+    assert.deepEqual(item,new Uint8Array(await part.blob.arrayBuffer()));
+    // Independent bit-at-a-time CRC oracle for the table-based archive writer.
+    let check=0xffffffff;
+    for(const b of item){check^=b;for(let i=0;i<8;i++)check=(check>>>1)^(check&1?0xedb88320:0);}
+    assert.equal((check^0xffffffff)>>>0,crc);
+    central+=46+nameLength;
+  }
+  assert.equal(central,end);
+  assert.deepEqual(renderMidiParts(take([])),[]);
+  assert.equal((await renderMidiZip(take([]))).size,22);
 });

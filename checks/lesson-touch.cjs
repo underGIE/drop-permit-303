@@ -62,8 +62,9 @@ async function run() {
       if (await page.evaluate(() => document.body.dataset.lesson==='accent')) break;
     }
     await atLesson('accent');
-    await pause(280);
-    await finger('touchMove',.28,.12);
+    // A learner often lifts to read the next card, then starts a fresh flick.
+    await finger('touchEnd',0,0);
+    await finger('touchStart',.28,.12);
     await pause(45);
     await finger('touchMove',.28,.62);
     await finger('touchEnd',0,0);
